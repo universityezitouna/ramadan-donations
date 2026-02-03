@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>تبرعات مائدة رمضان</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: Tahoma, Arial, "Segoe UI", sans-serif;
+    background:#f6f5f2;
+    color:#222;
+    line-height:1.5;
+  }
+
+  :root{
+    --accent:#d4a017; /* أصفر / ذهبي */
+    --accent-dark:#c08f03;
+    --muted:#666;
+    --card:#ffffff;
+  }
+
+  header{
+    background:var(--accent);
+    color:#111;
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    box-shadow:0 2px 6px rgba(0,0,0,0.06);
+  }
+  header .titles{flex:1;text-align:center}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;color:#2b2b2b;opacity:0.95;font-size:14px}
+
+  .subtitle{font-size:13px;color:#3b3b3b;margin-top:6px;opacity:0.95}
+
+  .admin-controls{display:flex; gap:8px; align-items:center}
+  .admin-controls button{background:#fff;border:1px solid rgba(0,0,0,0.08);padding:8px 10px;border-radius:6px;cursor:pointer}
+
+  nav{
+    background:linear-gradient(90deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01));
+    padding:10px;
+    text-align:center;
+  }
+  nav a{
+    color:#111;
+    text-decoration:none;
+    margin:0 10px;
+    font-weight:700;
+    padding:8px 12px;
+    border-radius:6px;
+  }
+
+  .container{max-width:1000px;margin:20px auto;padding:0 16px}
+
+  .section{
+    background:var(--card);
+    padding:18px;
+    margin-bottom:18px;
+    border-radius:10px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .stats{display:flex; gap:14px; justify-content:space-around; align-items:center; flex-wrap:wrap}
+  .stat{flex:1; min-width:160px; text-align:center}
+  .stat h2{margin:0;font-size:30px;color:var(--accent-dark)}
+  .stat p{margin:6px 0 0;color:var(--muted)}
+
+  button{background:var(--accent); color:#111; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700}
+  button:hover{background:var(--accent-dark)}
+
+  ul{padding-right:18px}
+  .material-row{display:flex; gap:10px; align-items:center; justify-content:space-between; margin:8px 0}
+  .material-row label{flex:1; margin-right:8px}
+  .material-row input[type="number"]{width:110px; padding:6px; border-radius:6px; border:1px solid #ddd; text-align:center}
+
+  .small{font-size:13px;color:var(--muted)}
+  footer{margin-top:10px;text-align:center;padding:18px;background:#efece2;border-radius:8px}
+  .copy-btn{margin-left:8px;padding:6px 8px;border-radius:6px;border:1px solid rgba(0,0,0,0.06);background:#fff;cursor:pointer}
+  .admin-note{font-size:12px;color:#444;margin-top:8px}
+  @media(max-width:700px){
+    .stats{flex-direction:column}
+    .material-row{flex-direction:column; align-items:flex-start}
+    .material-row input[type="number"]{width:100%}
+    header{flex-direction:column;align-items:stretch;text-align:center}
+    .admin-controls{justify-content:center}
+  }
+
+  /* الافتراض: العناصر admin-only مخفية للزوّار، وتُعرض فقط عندما يضاف body.admin-mode */
+  .admin-only{display:none;}
+  .non-admin-display{display:inline-block; min-width:60px; text-align:center; color:#111; font-weight:600;}
+
+  /* عند تفعيل وضع المسؤول نقلب الظهور */
+  body.admin-mode .admin-only{ display: inline-block !important; }
+  body.admin-mode .non-admin-display{ display: none !important; }
+
+  .total-amount{font-size:20px;font-weight:700;color:var(--accent-dark)}
+  .input-money{width:160px;padding:6px;border-radius:6px;border:1px solid #ddd;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="titles">
+    <h1>تبرعات مائدة رمضان</h1>
+    <p class="subtitle">حملة تضامنية لفائدة مائدة الإفطار الزيتونية</p>
+    <div class="subtitle" style="font-weight:600;margin-top:6px">بين ضفرين - في شهر الخير ... على دروب البركة نلتقي -</div>
+  </div>
+
+  <div class="admin-controls">
+    <button id="adminBtn">دخول المسؤول</button>
+    <button id="logoutBtn" style="display:none">خروج المسؤول</button>
+    <button id="changePassBtn" style="display:none">تغيير كلمة المرور</button>
+  </div>
+</header>
+
+<nav>
+  <a href="#status">الوضعية</a>
+  <a href="#materials">المواد</a>
+  <a href="#money">التبرعات المالية</a>
+  <a href="#how">كيف أشارك</a>
+  <a href="#contact">تواصل معنا</a>
+</nav>
+
+<main class="container">
+
+  <section id="status" class="section">
+    <h2>📊 وضعية الحملة</h2>
+    <div class="stats">
+      <div class="stat">
+        <h2 id="days">--</h2>
+        <p>أيام متبقية</p>
+      </div>
+
+      <div class="stat">
+        <h2 id="donors">0</h2>
+        <p>عدد المتبرعين</p>
+        <!-- هذه الجملة تظهر فقط للمسؤول -->
+        <p class="small admin-only">يمكن للمسؤول تعديل العدد بعد تسجيل الدخول</p>
+        <div style="margin-top:8px">
+          <input id="donorsInput" class="admin-only" type="number" min="0" value="0" style="width:110px;padding:6px;border-radius:6px;border:1px solid #ddd;text-align:center"/>
+          <button id="saveDonorsBtn" class="admin-only">حفظ</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="materials" class="section">
+    <h2>🧺 المواد الغذائية (أدخل عدد ما وصل من كل مادة)</h2>
+
+    <div class="material-row">
+      <label>كسكسي</label>
+      <input class="mat-count admin-only" data-key="couscous" type="number" min="0" value="0" />
+      <span class="non-admin-display" data-key="couscous">0</span>
+    </div>
+
+    <div class="material-row">
+      <label>شربة شعير (فريك)</label>
+      <input class="mat-count admin-only" data-key="freek" type="number" min="0" value="0" />
+      <span class="non-admin-display" data-key="freek">0</span>
+    </div>
+
+    <div class="material-row">
+      <label>زيت نباتي</label>
+      <input class="mat-count admin-only" data-key="oil" type="number" min="0" value="0" />
+      <span class="non-admin-display" data-key="oil">0</span>
+    </div>
+
+    <div class="material-row">
+      <label>طماطم معلبة</label>
+      <input class="mat-count admin-only" data-key="canned_tomato" type="number" min="0" value="0" />
+      <span class="non-admin-display" data-key="canned_tomato">0</span>
+    </div>
+
+    <div class="material-row">
+      <label>بيض</label>
+      <input class="mat-count admin-only" data-key="eggs" type="number" min="0" value="0" />
+      <span class="non-admin-display" data-key="eggs">0</span>
+    </div>
+
+    <div class="material-row">
+      <label>تمور</label>
+      <input class="mat-count admin-only" data-key="dates" type="number" min="0" value="0" />
+      <span class="non-admin-display" data-key="dates">0</span>
+    </div>
+
+    <div class="material-row">
+      <label>ماء</label>
+      <input class="mat-count admin-only" data-key="water" type="number" min="0" value="0" />
+      <span class="non-admin-display" data-key="water">0</span>
+    </div>
+
+    <!-- هذه الجملة تظهر فقط للمسؤول -->
+    <p class="small admin-only" style="margin-top:10px">
+      الأرقام تُحفظ محليًا على متصفح هذا الحاسوب حتى لا تضيع عند الإغلاق. للتعديل: اضغطي "دخول المسؤول" ثم عدّلي الأرقام وحفظي.
+    </p>
+
+    <p style="margin-top:10px">
+      <button id="saveMaterialsBtn" class="admin-only">حفظ مواد</button>
+      <button id="resetMaterialsBtn" class="admin-only" style="margin-left:8px;background:#fff;border:1px solid #ddd;color:#000">إعادة تعيين للصفر</button>
+    </p>
+  </section>
+
+  <section id="money" class="section">
+    <h2>💰 التبرعات المالية</h2>
+    <p>للتبرع عبر تطبيق <strong>D17</strong> (تحويل) استخدم رقم الهاتف التالي:</p>
+    <p style="font-size:18px;font-weight:700">94037018
+      <button class="copy-btn" data-copy="94037018">نسخ</button>
+    </p>
+    <p class="small">تواصلوا مع ممثلي الطلبة للحصول على وصل التبرع.</p>
+    <p style="margin-top:10px"><button>التبرع الآن</button></p>
+  </section>
+
+  <section id="how" class="section">
+    <h2>🤝 كيف أشارك؟</h2>
+    <ul>
+      <li>التبرع بالمواد الغذائية (تسليم لممثلي الطلبة)</li>
+      <li>التبرع المالي عبر D17 بالرقم أعلاه</li>
+      <li>الانضمام للجنة التنظيم</li>
+    </ul>
+  </section>
+
+  <section id="contact" class="section">
+    <h2>📞 تواصل معنا</h2>
+    <p>هاتف / واتساب للتواصل: <strong>25144602</strong>
+      <button class="copy-btn" data-copy="25144602">نسخ</button>
+    </p>
+    <p>البريد الإلكتروني: <strong>aleehammami2@gmail.com</strong>
+      <button class="copy-btn" data-copy="aleehammami2@gmail.com">نسخ</button>
+    </p>
+    <p class="small">يرجى التنسيق قبل التوصيل لتحديد مكان وموعد الاستلام.</p>
+  </section>
+
+  <section class="section">
+    <h3>💵 المبلغ الإجمالي المتبرع به</h3>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+      <div class="total-amount" id="totalAmountDisplay">0 د.ت</div>
+      <input id="totalAmountInput" class="input-money admin-only" type="number" min="0" value="0" />
+      <button id="saveTotalBtn" class="admin-only">حفظ المبلغ</button>
+      <button id="copyTotalBtn">نسخ المبلغ</button>
+    </div>
+    <div class="admin-note admin-only">ملاحظة: حقل المبلغ قابل للتعديل من قِبل المسؤول فقط بعد تسجيل الدخول.</div>
+  </section>
+
+  <footer class="section">
+    © 2026 – تبرعات مائدة رمضان
+  </footer>
+
+</main>
+
+<script>
+/* ========== عداد الأيام (23 يومًا بداية) ========== */
+(function(){
+  const storedEnd = localStorage.getItem('campaign_end_date');
+  let endDate;
+  if(storedEnd){
+    endDate = new Date(storedEnd);
+  } else {
+    endDate = new Date(Date.now() + 23 * 24 * 60 * 60 * 1000);
+    localStorage.setItem('campaign_end_date', endDate.toISOString());
+  }
+  function updateDays(){
+    const now = new Date();
+    const diff = endDate - now;
+    const days = diff > 0 ? Math.ceil(diff / (1000*60*60*24)) : 0;
+    const el = document.getElementById('days');
+    if(el) el.textContent = days;
+  }
+  updateDays();
+  setInterval(updateDays, 1000 * 60 * 30);
+})();
+
+/* ========== admin helpers (toggle body.admin-mode) ========== */
+const adminBtn = document.getElementById('adminBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const changePassBtn = document.getElementById('changePassBtn');
+
+async function sha256Hex(str){
+  const enc = new TextEncoder();
+  const data = enc.encode(str);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function setAdminUI(isAdmin){
+  document.body.classList.toggle('admin-mode', isAdmin);
+
+  adminBtn.style.display = isAdmin ? 'none' : '';
+  logoutBtn.style.display = isAdmin ? '' : 'none';
+  changePassBtn.style.display = isAdmin ? '' : 'none';
+
+  const matInputs = document.querySelectorAll('.mat-count');
+  matInputs.forEach(inp => inp.disabled = !isAdmin);
+  const donorsInput = document.getElementById('donorsInput');
+  if(donorsInput) donorsInput.disabled = !isAdmin;
+  const totalInput = document.getElementById('totalAmountInput');
+  if(totalInput) totalInput.disabled = !isAdmin;
+}
+
+async function handleAdminLogin(){
+  const storedHash = localStorage.getItem('campaign_admin_hash');
+  if(!storedHash){
+    const p1 = prompt('لم يكُن هناك كلمة مرور للمسؤول. الرجاء إدخال كلمة مرور جديدة:');
+    if(!p1) return alert('لم يتم إنشاء كلمة مرور.');
+    const p2 = prompt('أعد إدخال كلمة المرور للتأكيد:');
+    if(p1 !== p2) return alert('لم تتطابق الكلمات. اعد المحاولة.');
+    const hash = await sha256Hex(p1);
+    localStorage.setItem('campaign_admin_hash', hash);
+    sessionStorage.setItem('campaign_admin', '1');
+    alert('تم إنشاء كلمة المرور وتسجيل الدخول كمسؤول. احفظي كلمة المرور في مكان آمن.');
+    setAdminUI(true);
+    loadMaterials(); loadDonors(); loadTotal();
+  } else {
+    const p = prompt('أدخل كلمة مرور المسؤول:');
+    if(!p) return;
+    const hash = await sha256Hex(p);
+    if(hash === storedHash){
+      sessionStorage.setItem('campaign_admin', '1');
+      alert('تم تسجيل الدخول كمسؤول.');
+      setAdminUI(true);
+      loadMaterials(); loadDonors(); loadTotal();
+    } else {
+      alert('كلمة المرور غير صحيحة.');
+    }
+  }
+}
+
+adminBtn.addEventListener('click', handleAdminLogin);
+logoutBtn.addEventListener('click', () => {
+  sessionStorage.removeItem('campaign_admin');
+  setAdminUI(false);
+  alert('تم تسجيل الخروج من وضع المسؤول.');
+});
+changePassBtn.addEventListener('click', async () => {
+  const storedHash = localStorage.getItem('campaign_admin_hash');
+  if(!storedHash) return alert('لا توجد كلمة مرور محفوظة.');
+  const old = prompt('أدخل كلمة المرور الحالية:');
+  if(!old) return;
+  const oldHash = await sha256Hex(old);
+  if(oldHash !== storedHash) return alert('كلمة المرور الحالية غير صحيحة.');
+  const np1 = prompt('أدخل كلمة المرور الجديدة:');
+  if(!np1) return;
+  const np2 = prompt('أعد إدخال كلمة المرور الجديدة:');
+  if(np1 !== np2) return alert('لم تتطابق الكلمات.');
+  const newHash = await sha256Hex(np1);
+  localStorage.setItem('campaign_admin_hash', newHash);
+  alert('تم تغيير كلمة المرور بنجاح.');
+});
+
+/* ========== donors ========= */
+const donorsInput = document.getElementById('donorsInput');
+const donorsDisplay = document.getElementById('donors');
+const saveDonorsBtn = document.getElementById('saveDonorsBtn');
+
+function loadDonors(){
+  const savedDonors = localStorage.getItem('campaign_donors');
+  const donorsInitial = savedDonors !== null ? parseInt(savedDonors,10) : 0;
+  if(donorsDisplay) donorsDisplay.textContent = donorsInitial;
+  if(donorsInput) donorsInput.value = donorsInitial;
+}
+loadDonors();
+
+if(saveDonorsBtn){
+  saveDonorsBtn.addEventListener('click', () => {
+    if(sessionStorage.getItem('campaign_admin') !== '1') return alert('يجب تسجيل الدخول كمسؤول لحفظ.');
+    let val = parseInt(donorsInput.value||0, 10);
+    if(isNaN(val) || val < 0) val = 0;
+    donorsDisplay.textContent = val;
+    localStorage.setItem('campaign_donors', val);
+    alert('تم حفظ عدد المتبرعين: ' + val);
+  });
+}
+
+/* ========== مواد ========= */
+const matInputsSelector = '.mat-count';
+const saveMaterialsBtn = document.getElementById('saveMaterialsBtn');
+const resetMaterialsBtn = document.getElementById('resetMaterialsBtn');
+
+function refreshNonAdminDisplays(){
+  const spans = Array.from(document.querySelectorAll('.non-admin-display'));
+  spans.forEach(s => {
+    const key = s.dataset.key;
+    const v = localStorage.getItem('mat_' + key);
+    s.textContent = v !== null ? parseInt(v,10) : 0;
+  });
+}
+
+function loadMaterials(){
+  const matInputs = Array.from(document.querySelectorAll(matInputsSelector));
+  matInputs.forEach(inp => {
+    const key = inp.dataset.key;
+    const v = localStorage.getItem('mat_' + key);
+    inp.value = v !== null ? parseInt(v,10) : 0;
+  });
+  refreshNonAdminDisplays();
+}
+loadMaterials();
+
+if(saveMaterialsBtn){
+  saveMaterialsBtn.addEventListener('click', () => {
+    if(sessionStorage.getItem('campaign_admin') !== '1') return alert('يجب تسجيل الدخول كمسؤول لحفظ.');
+    const matInputs = Array.from(document.querySelectorAll(matInputsSelector));
+    matInputs.forEach(inp => {
+      const key = inp.dataset.key;
+      let val = parseInt(inp.value||0,10);
+      if(isNaN(val) || val < 0) val = 0;
+      localStorage.setItem('mat_' + key, val);
+    });
+    refreshNonAdminDisplays();
+    alert('تم حفظ أعداد المواد.');
+  });
+}
+
+if(resetMaterialsBtn){
+  resetMaterialsBtn.addEventListener('click', () => {
+    if(sessionStorage.getItem('campaign_admin') !== '1') return alert('يجب تسجيل الدخول كمسؤول لإعادة التعيين.');
+    if(!confirm('هل تريد إعادة تعيين أعداد المواد إلى صفر؟')) return;
+    const matInputs = Array.from(document.querySelectorAll(matInputsSelector));
+    matInputs.forEach(inp => {
+      inp.value = 0;
+      localStorage.removeItem('mat_' + inp.dataset.key);
+    });
+    refreshNonAdminDisplays();
+    alert('تمت إعادة التعيين.');
+  });
+}
+
+/* ========== المبلغ الإجمالي ========= */
+const totalDisplay = document.getElementById('totalAmountDisplay');
+const totalInput = document.getElementById('totalAmountInput');
+const saveTotalBtn = document.getElementById('saveTotalBtn');
+const copyTotalBtn = document.getElementById('copyTotalBtn');
+
+function loadTotal(){
+  const v = localStorage.getItem('campaign_total_amount');
+  const val = v !== null ? parseFloat(v) : 0;
+  if(totalDisplay) totalDisplay.textContent = val + ' د.ت';
+  if(totalInput) totalInput.value = val;
+}
+loadTotal();
+
+if(saveTotalBtn){
+  saveTotalBtn.addEventListener('click', () => {
+    if(sessionStorage.getItem('campaign_admin') !== '1') return alert('يجب تسجيل الدخول كمسؤول لحفظ المبلغ.');
+    let v = parseFloat(totalInput.value||0);
+    if(isNaN(v) || v < 0) v = 0;
+    localStorage.setItem('campaign_total_amount', v);
+    totalDisplay.textContent = v + ' د.ت';
+    alert('تم حفظ المبلغ الإجمالي: ' + v + ' د.ت');
+  });
+}
+
+if(copyTotalBtn){
+  copyTotalBtn.addEventListener('click', () => {
+    const text = (localStorage.getItem('campaign_total_amount') || '0') + ' د.ت';
+    navigator.clipboard?.writeText(text).then(() => {
+      alert('تم نسخ المبلغ: ' + text);
+    }).catch(() => {
+      prompt('انسخ هذا يدوياً:', text);
+    });
+  });
+}
+
+/* ========== أزرار نسخ عامة ========= */
+Array.from(document.querySelectorAll('.copy-btn')).forEach(btn => {
+  btn.addEventListener('click', () => {
+    const text = btn.dataset.copy;
+    navigator.clipboard?.writeText(text).then(() => {
+      const old = btn.textContent;
+      btn.textContent = 'تم النسخ';
+      setTimeout(()=> btn.textContent = old, 1200);
+    }).catch(() => {
+      alert('النسخ غير متاح في هذا المستعرض. انسخ يدوياً: ' + text);
+    });
+  });
+});
+
+/* ========== تهيئة الواجهة عند التحميل ========= */
+window.addEventListener('load', () => {
+  const isAdminNow = sessionStorage.getItem('campaign_admin') === '1';
+  setAdminUI(isAdminNow);
+});
+</script>
+
+</body>
+</html>
